@@ -8,11 +8,11 @@ In [Hollama](https://github.com/fmaclen/hollama) **0.39.0**, an Edit button on e
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.2, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.3, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
-| macOS (Apple silicon) | Not supported in 0.4.0-rc.2 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
+| macOS (Apple silicon) | Not supported in 0.4.0-rc.3 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
 | Linux | Not yet verified | Tried by the maintainers, not verified yet: 0.4.0-rc.2's isolated install refuses its recorded install command (npm ci plus a Paraglide warm-up), so the Debian 13 VM run stopped before its checks (before E45). |
 
 Build notes: Node.js 24 (the app refuses Node 22). Builds the app before its checks. E45 on every system: the isolated build is refused because Paraglide writes a package.json outside the build output.
@@ -20,7 +20,7 @@ Build notes: Node.js 24 (the app refuses Node 22). Builds the app before its che
 For Linux: paste this into Claude Code on a Linux machine. This mod is not yet verified on Linux; browser checks of someone else's mods are verified there only in the maintainers' virtual machines, never on real hardware. On a Mac it stops after your approval (see above).
 
 ```text
-Give me fmaclen/hollama with this exact mod: https://github.com/modjolt/hollama-edit-reply/tree/331a23a736ca3b1b45ab614f2955270582ff4c9a/edit-reply and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the Hollama version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me fmaclen/hollama with this exact mod: https://github.com/modjolt/hollama-edit-reply/tree/331a23a736ca3b1b45ab614f2955270582ff4c9a/edit-reply and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.3 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 0157dd5af28eb511f6777d3ef3fb35b0e6e86d9928a8ddb3c059999b18410053. Use a fresh copy of the Hollama version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `331a23a736ca3b1b45ab614f2955270582ff4c9a`); this page can change, the pinned files can't.
