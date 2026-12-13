@@ -1,0 +1,58 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "edit-reply",
+  "title": "Edit an assistant reply in Hollama, so later turns use your corrected text",
+  "author": "ModJolt",
+  "app": "fmaclen/hollama",
+  "upstream": "https://github.com/fmaclen/hollama.git",
+  "base": {
+    "ref": "0.39.0",
+    "sha": "544c38f18f2fc43003b800187dd80249e2c06374"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "reply-edit",
+      "run": "node \"$MODJOLT_CHECKS/chat.mjs\" edit"
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/chat.mjs\" unchanged"
+    }
+  ],
+  "files": [
+    "src/routes/sessions/[id]/Article.svelte",
+    "src/routes/sessions/[id]/Messages.svelte"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "reply-edit"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "0.39.0",
+      "commit": "544c38f18f2fc43003b800187dd80249e2c06374",
+      "os": "darwin-arm64",
+      "node": "24.21.0",
+      "date": "2026-12-13"
+    }
+  },
+  "setup": {
+    "install": "npm ci && node_modules/.bin/paraglide-js compile --project ./project.inlang --outdir \"$TMPDIR/paraglide-warm\" && ls project.inlang/cache/plugins",
+    "test": "mkdir -p \"$TMPDIR/hollama-pw\" && printf \"%s\n\" \"import base from \\\"$PWD/playwright.config.ts\\\";\" \"const url = \\\"http://127.0.0.1:47331\\\";\" \"export default { ...base, testDir: \\\"$PWD/tests\\\", outputDir: \\\"$TMPDIR/hollama-pw/results\\\", workers: 2, retries: 1, webServer: { command: \\\"PORT=47331 HOST=127.0.0.1 PUBLIC_ADAPTER=docker-node node $MODJOLT_BUILD/app/index.js\\\", url, reuseExistingServer: false }, use: { ...base.use, baseURL: url, trace: \\\"off\\\", launchOptions: { executablePath: process.env.CHROME } } };\" > \"$TMPDIR/hollama-pw/playwright.config.mjs\" && node_modules/.bin/playwright test --config \"$TMPDIR/hollama-pw/playwright.config.mjs\" --ignore-snapshots --reporter=list",
+    "hints": [
+      "package.json has a build script (svelte-kit sync && vite build). If the app must be built before it runs: modjolt config build \"npm run build\""
+    ],
+    "build": "B=\"$TMPDIR/hollama-build\"; rm -rf \"$B\" && mkdir -p \"$B\" && rsync -a --exclude node_modules --exclude .git --exclude .apex --exclude build --exclude .svelte-kit --exclude src/lib/paraglide ./ \"$B/\" && ln -s \"$PWD/node_modules\" \"$B/node_modules\" && cd \"$B\" && PUBLIC_ADAPTER=docker-node npm run build && mkdir -p \"$MODJOLT_BUILD/app\" && rsync -a --exclude package.json build/ \"$MODJOLT_BUILD/app/\" && cd / && rm -rf \"$B\"",
+    "run": "PORT=${PORT:-4173} HOST=${HOST:-127.0.0.1} node \"$MODJOLT_BUILD/app/index.js\""
+  },
+  "hash": "38141c6029259e68e1d4ce45a144546e0b560735a9b01c4daa8299773a6c190e"
+}

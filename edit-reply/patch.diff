@@ -1,0 +1,137 @@
+diff --git a/src/routes/sessions/[id]/Article.svelte b/src/routes/sessions/[id]/Article.svelte
+index 40d70d3dfaf9a4b746852edd45825cadb2d37978..46c0c3837f2cd3f67dc4c994012f0518324f8eb6 100644
+--- a/src/routes/sessions/[id]/Article.svelte
++++ b/src/routes/sessions/[id]/Article.svelte
+@@ -19,6 +19,7 @@
+ 		retryIndex = undefined,
+ 		handleRetry = undefined,
+ 		handleEditMessage = undefined,
++		handleEditReply = undefined,
+ 		handleDeleteAttachment = undefined,
+ 		isStreamingArticle = false,
+ 		currentRawReasoning,
+@@ -28,6 +29,7 @@
+ 		retryIndex?: number;
+ 		handleRetry?: (index: number) => void;
+ 		handleEditMessage?: (message: Message) => void;
++		handleEditReply?: (message: Message, content: string) => void;
+ 		handleDeleteAttachment?: (message: Message) => void;
+ 		isStreamingArticle?: boolean;
+ 		currentRawReasoning?: string;
+@@ -37,6 +39,28 @@
+ 	const isKnowledgeAttachment = $derived(message.knowledge?.name !== undefined);
+ 	const isUserRole = $derived(message.role === 'user' && !isKnowledgeAttachment);
+ 	let isReasoningVisible = $state(false);
++	let isEditingReply = $state(false);
++	let editedReply = $state('');
++	let replyTextarea: HTMLTextAreaElement | undefined = $state();
++
++	$effect(() => {
++		if (isEditingReply && replyTextarea) replyTextarea.focus();
++	});
++
++	function startEditingReply() {
++		editedReply = message.content;
++		isEditingReply = true;
++	}
++
++	function saveReply() {
++		if (!editedReply.trim()) return;
++		handleEditReply?.(message, editedReply);
++		isEditingReply = false;
++	}
++
++	function handleReplyKeyDown(event: KeyboardEvent) {
++		if (event.key === 'Escape') isEditingReply = false;
++	}
+ 	let userHasInteractedWithToggle = $state(false);
+ 
+ 	function toggleReasoningVisibility() {
+@@ -125,6 +149,11 @@
+ 						<Pencil class="base-icon" />
+ 					</Button>
+ 				{/if}
++				{#if message.role === 'assistant' && handleEditReply && !isEditingReply}
++					<Button title={m.edit()} variant="icon" onclick={startEditingReply}>
++						<Pencil class="base-icon" />
++					</Button>
++				{/if}
+ 				<ButtonCopy content={message.content} />
+ 			</div>
+ 		</nav>
+@@ -149,7 +178,24 @@
+ 				{/if}
+ 			</div>
+ 		{/if}
+-		{#if message.content}
++		{#if isEditingReply}
++			<div class="article__reply-editor">
++				<textarea
++					class="article__reply-textarea"
++					aria-label={m.edit()}
++					bind:this={replyTextarea}
++					bind:value={editedReply}
++					onkeydown={handleReplyKeyDown}></textarea>
++				<div class="article__reply-actions">
++					<Button variant="outline" onclick={() => (isEditingReply = false)}>
++						{m.cancel()}
++					</Button>
++					<Button disabled={!editedReply.trim()} onclick={saveReply}>
++						{m.save()}
++					</Button>
++				</div>
++			</div>
++		{:else if message.content}
+ 			<Markdown markdown={message.content} />
+ 		{/if}
+ 		{#if message.images && message.images.length}
+@@ -231,6 +277,19 @@
+ 		@apply flex w-full items-center justify-between gap-2 p-2;
+ 	}
+ 
++	.article__reply-editor {
++		@apply flex flex-col gap-y-2;
++	}
++
++	.article__reply-textarea {
++		@apply base-input min-h-24 resize-y px-3 py-2;
++		field-sizing: content;
++	}
++
++	.article__reply-actions {
++		@apply flex justify-end gap-x-2;
++	}
++
+ 	.article__images {
+ 		@apply mt-2 flex flex-wrap gap-1;
+ 	}
+diff --git a/src/routes/sessions/[id]/Messages.svelte b/src/routes/sessions/[id]/Messages.svelte
+index 96c9f64c22f533f2819f9c4b9b6c8da30596fefe..6d2e7638ad441fdbbfb08090d32a24ca70b542d1 100644
+--- a/src/routes/sessions/[id]/Messages.svelte
++++ b/src/routes/sessions/[id]/Messages.svelte
+@@ -26,6 +26,15 @@
+ 		editor.promptTextarea?.focus();
+ 	}
+ 
++	// Replaces an assistant reply in place, so later requests send the corrected text.
++	// The rest of the conversation stays as it is and no new completion is started.
++	function handleEditReply(message: Message, content: string) {
++		const index = session.messages.findIndex((m) => m === message);
++		if (index === -1) return;
++		session.messages[index] = { ...session.messages[index], content };
++		saveSession(session);
++	}
++
+ 	function handleDeleteAttachment(message: Message) {
+ 		session.messages = session.messages.filter((m) => m !== message);
+ 		saveSession(session);
+@@ -43,6 +52,9 @@
+ 			retryIndex={['assistant', 'system'].includes(message.role) ? i : undefined}
+ 			{handleRetry}
+ 			handleEditMessage={() => handleEditMessage(message)}
++			handleEditReply={message.role === 'assistant'
++				? (_message, content) => handleEditReply(message, content)
++				: undefined}
+ 			handleDeleteAttachment={() => handleDeleteAttachment(message)}
+ 		/>
+ 	{/key}
